@@ -6,7 +6,9 @@
   "main": "MMM-CalendarExtPlan.js",
   "author": "eouia",
   "scripts": {
-    "demo": "cd ../../ && MM_CONFIG_FILE=modules/MMM-CalendarExtPlan/demo.config.js node --run start:dev"
+    "demo": "cd ../../ && MM_CONFIG_FILE=modules/MMM-CalendarExtPlan/demo.config.js node --run start:dev",
+    "lint": "eslint",
+    "lint:fix": "eslint --fix"
   },
   "repository": {
     "type": "git",
@@ -17,5 +19,10 @@
     "calendar",
     "plan"
   ],
-  "license": "MIT"
+  "license": "MIT",
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.16.0",
+    "globals": "^17.15.0"
+  }
 }
