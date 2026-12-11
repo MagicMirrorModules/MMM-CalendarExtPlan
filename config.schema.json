@@ -1,0 +1,72 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "maxItems": {
+      "type": "integer",
+      "minimum": 1,
+      "default": 100,
+      "description": "Maximum number of events to load"
+    },
+    "refreshInterval": {
+      "type": "integer",
+      "minimum": 0,
+      "default": 3600000,
+      "description": "Refresh interval in milliseconds"
+    },
+    "dateFormat": {
+      "type": "string",
+      "default": "MMM D.",
+      "description": "Moment.js format used for day headers"
+    },
+    "eventTimeFormat": {
+      "type": "string",
+      "default": "HH:mm",
+      "description": "Moment.js format used for event start and end times"
+    },
+    "dayCount": {
+      "type": "integer",
+      "minimum": 1,
+      "default": 5,
+      "description": "Number of day cells to display"
+    },
+    "fromNow": {
+      "type": "integer",
+      "default": 0,
+      "description": "Day offset from today; -1 is yesterday and 1 is tomorrow"
+    },
+    "source": {
+      "type": "string",
+      "enum": ["CALENDAR", "CALEXT2"],
+      "default": "CALEXT2",
+      "description": "Event source"
+    },
+    "criteria": {
+      "type": "array",
+      "default": [],
+      "items": {
+        "type": "object",
+        "required": ["calendars"],
+        "properties": {
+          "title": {
+            "type": "string",
+            "description": "Criterion heading"
+          },
+          "calendars": {
+            "type": "array",
+            "items": { "type": "string" },
+            "description": "Calendar names included in this criterion; an empty array includes all calendars"
+          },
+          "className": {
+            "type": "string",
+            "description": "Optional CSS class for this criterion"
+          },
+          "filter": {
+            "description": "JavaScript callback used to filter events"
+          }
+        }
+      },
+      "description": "Calendar plan criteria shown as columns"
+    }
+  }
+}
