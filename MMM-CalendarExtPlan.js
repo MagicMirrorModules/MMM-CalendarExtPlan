@@ -1,8 +1,86 @@
-/* Magic Mirror
+/* MagicMirror²
 * Module: MMM-CalendarExtPlan
 *
 * By eouia
 */
+
+function toTimestampMs(value) {
+  if (value instanceof Date) {
+    return value.getTime()
+  }
+  if (typeof value === "number") {
+    return (value > 9999999999) ? value : (value * 1000)
+  }
+  if (typeof value === "string" && /^\d+$/.test(value)) {
+    var numeric = Number(value)
+    return (numeric > 9999999999) ? numeric : (numeric * 1000)
+  }
+  var parsed = moment(value)
+  return parsed.isValid() ? parsed.valueOf() : NaN
+}
+
+function getTimeZone() {
+  if (typeof config !== "undefined" && config.timezone) {
+    return config.timezone
+  }
+  return moment.tz.guess() || "UTC"
+}
+
+function toMoment(timestampMs) {
+  return moment(timestampMs).tz(getTimeZone())
+}
+
+function startOfDayMs(timestampMs) {
+  return toMoment(timestampMs).startOf("day").valueOf()
+}
+
+function endOfDayMs(timestampMs) {
+  return toMoment(timestampMs).endOf("day").valueOf()
+}
+
+function addDaysMs(timestampMs, days) {
+  return toMoment(timestampMs).add(days, "days").valueOf()
+}
+
+function getCalendarParts(timestampMs) {
+  var date = toMoment(timestampMs)
+  return {
+    year: date.year(),
+    month: date.month() + 1,
+    day: date.date(),
+    week: date.isoWeek(),
+    weekday: date.isoWeekday(),
+  }
+}
+
+function sameDate(aMs, bMs) {
+  return toMoment(aMs).isSame(toMoment(bMs), "day")
+}
+
+function getLocale() {
+  return (typeof config !== "undefined" && (config.locale || config.language)) || undefined
+}
+
+function formatDate(valueMs, format, locale, fallbackFormat="") {
+  var pattern = typeof format === "string" ? format : fallbackFormat
+  return toMoment(valueMs).locale(locale || moment.locale()).format(pattern)
+}
+
+function normalizeEventDateFields(ev) {
+  var startDate = toTimestampMs(ev.startDate)
+  var endDate = toTimestampMs(ev.endDate)
+  if (!Number.isFinite(startDate) || !Number.isFinite(endDate)) {
+    return null
+  }
+  return {
+    ...ev,
+    startDate: startDate,
+    endDate: endDate,
+    calendarName: ev.calendarName || ev.name || "calendar",
+    className: ev.className || ev.styleName || "",
+    isFullday: !!(ev.isFullday || ev.fullDayEvent),
+  }
+}
 
 Module.register("MMM-CalendarExtPlan",{
   defaults: {
@@ -13,19 +91,19 @@ Module.register("MMM-CalendarExtPlan",{
     dayCount: 5,
     fromNow: 0,
     criteria: [],
-    source: "CALEXT2", // or "CALEXT"
+    source: "CALEXT2", // or "CALENDAR"
   },
 
   getStyles: function() {
     return ["MMM-CalendarExtPlan.css"]
   },
 
-  getScripts: function () {
-    return ["moment.js"];
+  getScripts: function() {
+    return ["moment.js", "moment-timezone.js"]
   },
 
   start: function() {
-    this.events = null
+    this.events = []
   },
 
   getDom: function() {
@@ -49,7 +127,7 @@ Module.register("MMM-CalendarExtPlan",{
   makeTHeader: function(head) {
     var the = document.createElement("th")
     head.appendChild(the)
-    for (i = 0; i < this.config.criteria.length; i++) {
+    for (var i = 0; i < this.config.criteria.length; i++) {
       var cr = this.config.criteria[i]
       var th = document.createElement("th")
       th.innerHTML = (cr.title) ? cr.title : ""
@@ -63,7 +141,7 @@ Module.register("MMM-CalendarExtPlan",{
     var cgh = document.createElement("col")
     cgh.className = "headerWidth"
     cg.appendChild(cgh)
-    for (i = 0; i < this.config.criteria.length; i++) {
+    for (var i = 0; i < this.config.criteria.length; i++) {
       var cr = this.config.criteria[i]
       var th = document.createElement("col")
       cg.appendChild(th)
@@ -74,25 +152,27 @@ Module.register("MMM-CalendarExtPlan",{
   makeTBody: function(table) {
     if (!this.slots) return table
     if (this.slots.length <= 0) return table
-    for (i = 0; i < this.slots.length; i++) {
+    for (var i = 0; i < this.slots.length; i++) {
       var slot = this.slots[i]
-      var day = moment.unix(slot.startX)
-      var dayEnd = moment(day).endOf("day")
-      var isToday = (moment().format("YYYYMMDD") == day.format("YYYYMMDD"))
+      var calendarParts = getCalendarParts(slot.startX)
+      var dayStart = slot.startX
+      var dayEnd = slot.endX
+      var isToday = sameDate(Date.now(), slot.startX)
       var tr = document.createElement("tr")
       tr.classList.add("dIndex_" + i)
-      tr.classList.add("year_" + day.format("YYYY"))
-      tr.classList.add("month_" + day.format("M"))
-      tr.classList.add("day_" + day.format("D"))
-      tr.classList.add("week_" + day.format("W"))
-      tr.classList.add("weekday_" + day.format("E"))
+      tr.classList.add("year_" + calendarParts.year)
+      tr.classList.add("month_" + calendarParts.month)
+      tr.classList.add("day_" + calendarParts.day)
+      tr.classList.add("week_" + calendarParts.week)
+      tr.classList.add("weekday_" + calendarParts.weekday)
       tr.classList.add("eventCount_" + slot.events.length)
       if (isToday) tr.classList.add("today")
+      var locale = getLocale()
       var th = document.createElement("th")
-      th.innerHTML = day.format(this.config.dateFormat)
+      th.innerHTML = formatDate(slot.startX, this.config.dateFormat, locale, "MMM D.")
       th.className = "day"
       tr.appendChild(th)
-      for (j = 0; j < this.config.criteria.length; j++) {
+      for (var j = 0; j < this.config.criteria.length; j++) {
         var cr = this.config.criteria[j]
         var td = document.createElement("td")
         td.classList.add(cr.className)
@@ -110,7 +190,7 @@ Module.register("MMM-CalendarExtPlan",{
             return false
           }
         })
-        for (k = 0; k < events.length; k++) {
+        for (var k = 0; k < events.length; k++) {
           var ev = events[k]
           var event = document.createElement("div")
           event.classList.add("event")
@@ -122,15 +202,15 @@ Module.register("MMM-CalendarExtPlan",{
           }
           var time = document.createElement("div")
           time.className = "eventTime"
-          var es = moment.unix(ev.startDate)
-          var ee = moment.unix(ev.endDate)
+          var es = ev.startDate
+          var ee = ev.endDate
           if (ev.isFullday) time.classList.add("fullday")
           var start = document.createElement("div")
           start.className = "start"
           start.innerHTML = (ev.isFullday)
             ? ""
-            : es.format(this.config.eventTimeFormat)
-          if (day.isSameOrBefore(es) && dayEnd.isSameOrAfter(es)) {
+            : formatDate(es, this.config.eventTimeFormat, locale, "HH:mm")
+          if (es >= dayStart && es <= dayEnd) {
             start.classList.add("startHere")
           }
           time.appendChild(start)
@@ -138,8 +218,8 @@ Module.register("MMM-CalendarExtPlan",{
           end.className = "end"
           end.innerHTML = (ev.isFullday)
             ? ""
-            : ee.format(this.config.eventTimeFormat)
-          if (day.isSameOrBefore(ee) && dayEnd.isSameOrAfter(ee)) {
+            : formatDate(ee, this.config.eventTimeFormat, locale, "HH:mm")
+          if (ee >= dayStart && ee <= dayEnd) {
             end.classList.add("endHere")
           }
           time.appendChild(end)
@@ -170,37 +250,36 @@ Module.register("MMM-CalendarExtPlan",{
 
   notificationReceived: function(notification, payload, sender) {
     if (notification == "DOM_OBJECTS_CREATED") {
+      if (this.config.source == "CALEXT2") {
+        this.updateRequest2()
+      }
       this.refreshScreen()
     }
-    if (notification == "CALEXT_SAYS_CALENDAR_MODIFIED") {
-      setTimeout(() => {
-        this.updateRequest()
-      }, 1000)
+    if (notification == "CALENDAR_EVENTS" && this.config.source == "CALENDAR") {
+      this.updateContentFromCalendarEvents(payload)
     }
-    if (notification == "CALEXT_SAYS_SCHEDULE") {
-      this.updateContent(this.convertEXT2(payload))
-    }
-    if (notification == "CALEXT2_CALENDAR_MODIFIED") {
+    if (notification == "CALEXT2_CALENDAR_MODIFIED" && this.config.source == "CALEXT2") {
       setTimeout(() => {
         this.updateRequest2()
       }, 1000)
     }
   },
-  convertEXT2: function(payload) {
-    if (payload.events.length <= 0) return payload
-    for (i = 0; i < payload.events.length; i++) {
-      var ev = payload.events[i]
-      ev.startDate = ev.startDate / 1000
-      ev.endDate = ev.endDate / 1000
-      ev.calendarName = ev.name
-      ev.className = ev.styleName
-      ev.isFullday = (ev.fullDayEvent > 0)
+
+  updateContentFromCalendarEvents: function(events=[]) {
+    if (!Array.isArray(events)) return
+    var converted = []
+    for (var i = 0; i < events.length; i++) {
+      var normalized = normalizeEventDateFields(events[i])
+      if (normalized) converted.push(normalized)
     }
-    return payload
+    this.updateContent({
+      message: "SCHEDULE_FOUND",
+      events: converted,
+    })
   },
 
   updateContent: function(payload=null) {
-    events = []
+    var events = []
     if (payload != null) {
       if(payload.message == "SCHEDULE_FOUND") {
         events = payload.events
@@ -225,9 +304,10 @@ Module.register("MMM-CalendarExtPlan",{
 
   makeSlot: function (duration, events=[]) {
     var slots = []
-    for(i = 0; i < duration.dayCount; i++) {
-      var startX = moment().add(duration.fromNow, "day").add(i, "day").startOf("day").format("X")
-      var endX = moment.unix(startX).endOf("day").format("X")
+    var baseDay = startOfDayMs(Date.now())
+    for(var i = 0; i < duration.dayCount; i++) {
+      var startX = startOfDayMs(addDaysMs(baseDay, duration.fromNow + i))
+      var endX = endOfDayMs(startX)
       var daySlot = {
         dIndex: i,
         startX: startX,
@@ -236,10 +316,10 @@ Module.register("MMM-CalendarExtPlan",{
       }
       slots.push(daySlot)
     }
-    for (i = 0; i < events.length; i++) {
-      var ev = events[i]
-      for (j = 0; j < slots.length; j++) {
-        var ds = slots[j]
+    for (var j = 0; j < events.length; j++) {
+      var ev = events[j]
+      for (var k = 0; k < slots.length; k++) {
+        var ds = slots[k]
         var es = ev.startDate
         var ee = ev.endDate
         if ((es > ds.endX) || (ee <= ds.startX)) {
@@ -252,46 +332,34 @@ Module.register("MMM-CalendarExtPlan",{
     return slots
   },
 
-  updateRequest: function() {
-    var from = moment().add(this.config.fromNow, "d").startOf("day").format("x")
-    var to = moment(from).add(this.config.dayCount, "d").endOf("day").format("x")
-    var filter = {
-      names: this.names,
-      from: from,
-      to: to,
-      count: this.config.maxItems
-    }
-    var payload = {
-      filter: filter,
-      sessionId: moment().format('X')
-    }
-    this.sendNotification("CALEXT_TELL_SCHEDULE", payload)
-  },
-
   updateRequest2: function() {
     var payload = {
       filter: (e) => {
-        var from = moment().add(this.config.fromNow, "d").startOf("day").format("X")
-        var to = moment.unix(from).add(this.config.dayCount, "d").endOf("day").format("X")
-        if (e.startDate > to || e.endDate < from) {
+        var now = Date.now()
+        var from = startOfDayMs(addDaysMs(now, this.config.fromNow))
+        var to = endOfDayMs(addDaysMs(from, this.config.dayCount - 1))
+        var eventStart = toTimestampMs(e.startDate)
+        var eventEnd = toTimestampMs(e.endDate)
+        if (!Number.isFinite(eventStart) || !Number.isFinite(eventEnd)) {
+          return false
+        }
+        if (eventStart > to || eventEnd <= from) {
           return false
         }
         return true
       },
       callback: (events) => {
-        if (events.length > 0) {
-          for (i = 0; i < events.length; i++) {
-            //events[i].name = events[i].calendarName
-            events[i].startDate = events[i].startDate
-            events[i].endDate = events[i].endDate
-            events[i].styleName = events[i].className
-          }
-          var payload = {
-            message: "SCHEDULE_FOUND",
-            events: events
-          }
-          this.updateContent(payload)
+        if (!Array.isArray(events)) return
+        var normalizedEvents = []
+        for (var i = 0; i < events.length; i++) {
+          var normalized = normalizeEventDateFields(events[i])
+          if (normalized) normalizedEvents.push(normalized)
         }
+        var payload = {
+          message: "SCHEDULE_FOUND",
+          events: normalizedEvents
+        }
+        this.updateContent(payload)
       }
     }
     this.sendNotification("CALEXT2_EVENT_QUERY", payload)
@@ -299,7 +367,7 @@ Module.register("MMM-CalendarExtPlan",{
 
   getWholeCalendars: function(crit = []) {
     var calendars = []
-    for ( i=0; i < crit.length; i++) {
+    for (var i=0; i < crit.length; i++) {
       var cr = crit[i]
       var cal = (cr.hasOwnProperty("calendars")) ? cr.calendars : []
       calendars = calendars.concat(cal)
