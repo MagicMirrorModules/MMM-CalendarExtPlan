@@ -1,8 +1,9 @@
 # MMM-CalendarExtPlan
+
 Plugin module for the default `calendar` module and MMM-CalendarExt2, to display schedule plan
 
-
 ## Screenshot
+
 ![screenshot](screenshot.png)
 
 ## Install
@@ -15,6 +16,7 @@ git clone https://github.com/MagicMirrorModules/MMM-CalendarExtPlan
 ```
 
 ## Configuration
+
 **`Default values`**.
 ```js
 {
@@ -30,7 +32,7 @@ git clone https://github.com/MagicMirrorModules/MMM-CalendarExtPlan
     source: "CALEXT2", // or "CALENDAR"
     criteria: [],
   }
-}
+},
 ```
 
 - `maxItems` : The number of events to load. Set it as enough for your environment.
@@ -57,6 +59,7 @@ Recommendation:
 - Use `CALEXT2` if you need advanced event details and more flexible criteria logic.
 
 ### Criteria
+
 **Example of `criteria`**
 ```js
 criteria: [
@@ -79,6 +82,7 @@ Assuming your default `calendar` module has a calendar named `demo`.
 - `filter` : You can filter events to show more precisely with this callback function. In above example, `filter` makes to show only events whose title contains `Work`.
 
 ### Event properties
+
 You can use these properties for `filter` callback.
 **events from `MMM-CalendarExt2`**
 ```js
@@ -124,8 +128,8 @@ All source properties remain available to `criteria.filter`; only `startDate`, `
 > `MMM-CalendarExt2` is more advanced than the default `calendar` module. So I recommend `MMM-CalendarExt2` for full features.
 > For example, icon support depends on the source/event payload.
 
-
 ## Styling
+
 See `MMM-CalendarExtPlan.css` then override what you need in `css/custom.css`
 - custom class (`className`)
 ```css
