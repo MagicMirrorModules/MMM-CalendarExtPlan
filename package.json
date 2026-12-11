@@ -1,6 +1,6 @@
 {
   "name": "mmm-calendarextplan",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "type": "commonjs",
   "description": "Plugin module for the default calendar module and MMM-CalendarExt2, to display schedule plan",
   "main": "MMM-CalendarExtPlan.js",
