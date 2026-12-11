@@ -1,0 +1,21 @@
+{
+  "name": "mmm-calendarextplan",
+  "version": "1.0.0",
+  "type": "commonjs",
+  "description": "Plugin module for the default calendar module and MMM-CalendarExt2, to display schedule plan",
+  "main": "MMM-CalendarExtPlan.js",
+  "author": "eouia",
+  "scripts": {
+    "demo": "cd ../../ && MM_CONFIG_FILE=modules/MMM-CalendarExtPlan/demo.config.js node --run start:dev"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/MagicMirrorModules/MMM-CalendarExtPlan.git"
+  },
+  "keywords": [
+    "magicmirror",
+    "calendar",
+    "plan"
+  ],
+  "license": "MIT"
+}
