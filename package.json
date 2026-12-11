@@ -8,7 +8,8 @@
   "scripts": {
     "demo": "cd ../../ && MM_CONFIG_FILE=modules/MMM-CalendarExtPlan/demo.config.js node --run start:dev",
     "lint": "eslint",
-    "lint:fix": "eslint --fix"
+    "lint:fix": "eslint --fix",
+    "release": "commit-and-tag-version --config ./changelog.config.mjs"
   },
   "repository": {
     "type": "git",
@@ -22,6 +23,7 @@
   "license": "MIT",
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "commit-and-tag-version": "^13.6.0",
     "eslint": "^10.16.0",
     "globals": "^17.15.0"
   }
