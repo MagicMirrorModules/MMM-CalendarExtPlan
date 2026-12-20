@@ -15,6 +15,13 @@ cd ~/MagicMirror/modules
 git clone https://github.com/MagicMirrorModules/MMM-CalendarExtPlan
 ```
 
+### Update
+
+```sh
+cd ~/MagicMirror/modules/MMM-CalendarExtPlan
+git pull
+```
+
 ## Configuration
 
 **`Default values`**.
