@@ -9,7 +9,9 @@
     "demo": "cd ../../ && MM_CONFIG_FILE=modules/MMM-CalendarExtPlan/demo.config.js node --run start:dev",
     "lint": "eslint",
     "lint:fix": "eslint --fix",
-    "release": "commit-and-tag-version --config ./changelog.config.mjs"
+    "release": "commit-and-tag-version --config ./changelog.config.mjs",
+    "test": "node --run lint && node --run test:unit",
+    "test:unit": "node --test 'tests/**/*.test.mjs'"
   },
   "repository": {
     "type": "git",
@@ -25,6 +27,7 @@
     "@eslint/js": "^10.0.1",
     "commit-and-tag-version": "^13.6.1",
     "eslint": "^10.17.0",
-    "globals": "^17.15.0"
+    "globals": "^17.15.0",
+    "moment-timezone": "^0.6.6"
   }
 }
