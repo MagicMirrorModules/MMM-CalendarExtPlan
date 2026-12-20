@@ -2,6 +2,30 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [1.1.1](https://github.com/MagicMirrorModules/MMM-CalendarExtPlan/compare/v1.1.0...v1.1.1) (2026-12-20)
+
+### Fixed
+
+* reject invalid event dates ([55752ab](https://github.com/MagicMirrorModules/MMM-CalendarExtPlan/commit/55752abea27f911899b291efdc9a7bf4c5b1bf64))
+
+### Documentation
+
+* add code of conduct ([2e5ddc2](https://github.com/MagicMirrorModules/MMM-CalendarExtPlan/commit/2e5ddc2b0c2780da269ff804ac098901327aaf48))
+* add update section ([cf95c9d](https://github.com/MagicMirrorModules/MMM-CalendarExtPlan/commit/cf95c9dc629c1d0e4e106468c428ca2b445ec745))
+
+### Chores
+
+* switch license file to markdown ([3f332bf](https://github.com/MagicMirrorModules/MMM-CalendarExtPlan/commit/3f332bfc12b02444f792493479274ad4efc6e983))
+* update devDependencies ([8972a89](https://github.com/MagicMirrorModules/MMM-CalendarExtPlan/commit/8972a89e515a64c7b281ed041ac86a45ffc4757b))
+
+### Tests
+
+* add date handling coverage ([0a36301](https://github.com/MagicMirrorModules/MMM-CalendarExtPlan/commit/0a36301734bb0eff6e5a554c2ee233c747984213))
+
+### Continuous Integration
+
+* add automated tests workflow ([94d6c16](https://github.com/MagicMirrorModules/MMM-CalendarExtPlan/commit/94d6c163c72b901c483e0eda4ae753a8b1e5e440))
+
 ## [1.1.0](https://github.com/MagicMirrorModules/MMM-CalendarExtPlan/compare/v1.0.0...v1.1.0) (2026-12-11)
 
 ### Added
