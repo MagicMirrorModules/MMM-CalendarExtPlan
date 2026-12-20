@@ -5,6 +5,9 @@
 */
 
 function toTimestampMs(value) {
+  if (value === null || value === undefined || value === "") {
+    return NaN
+  }
   if (value instanceof Date) {
     return value.getTime()
   }
@@ -305,7 +308,7 @@ Module.register("MMM-CalendarExtPlan",{
     const slots = []
     const baseDay = startOfDayMs(Date.now())
     for(let i = 0; i < duration.dayCount; i++) {
-      const startX = startOfDayMs(addDaysMs(baseDay, duration.fromNow + i))
+      const startX = addDaysMs(baseDay, duration.fromNow + i)
       const endX = endOfDayMs(startX)
       const daySlot = {
         dIndex: i,
@@ -321,9 +324,7 @@ Module.register("MMM-CalendarExtPlan",{
         const ds = slots[k]
         const es = ev.startDate
         const ee = ev.endDate
-        if ((es > ds.endX) || (ee <= ds.startX)) {
-          //invalid
-        } else {
+        if (es <= ds.endX && ee > ds.startX) {
           ds.events.push(ev)
         }
       }
